@@ -1,0 +1,40 @@
+name: Mise à jour du défi
+on:
+  schedule:
+    - cron: "17 5,11,19 * * *"
+  push:
+    branches: [main]
+    paths: ["site/**", "update.py"]
+  workflow_dispatch:
+    inputs:
+      annee_test:
+        description: "Vérification seule : année à afficher dans les logs (ex. 2026). Vide = vraie mise à jour."
+        required: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: defi
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Récupérer les km
+        env:
+          LIENS: ${{ secrets.LIENS }}
+          ANNEE: ${{ inputs.annee_test }}
+        run: python3 update.py "$ANNEE"
+      - name: Enregistrer
+        if: ${{ !inputs.annee_test }}
+        run: |
+          git config user.name "defi-bot"
+          git config user.email "defi-bot@users.noreply.github.com"
+          git add site/data.json
+          git diff --cached --quiet || (git commit -m "Mise à jour des km" && git push)
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !inputs.annee_test }}
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+        if: ${{ !inputs.annee_test }}

@@ -1,0 +1,30 @@
+{
+  "annee": 2027,
+  "km_velo_par_point": 4,
+  "participants": [
+    {
+      "nom": "Val",
+      "objectif": 1000,
+      "bonus": false,
+      "avant": 516
+    },
+    {
+      "nom": "Max",
+      "objectif": 2200,
+      "bonus": false,
+      "avant": 1800
+    },
+    {
+      "nom": "Adrien",
+      "objectif": 3700,
+      "bonus": false,
+      "avant": 3348
+    },
+    {
+      "nom": "Daniel",
+      "objectif": 1000,
+      "bonus": false,
+      "avant": 829
+    }
+  ]
+}

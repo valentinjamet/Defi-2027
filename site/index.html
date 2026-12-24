@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Défi 2027</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c2412d">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1210);--ink:light-dark(#2a1410,#fbeeea);--mut:light-dark(#76564f,#c9a9a1);--line:light-dark(#ecd9d4,#46302b);--track:light-dark(#c2412d,#96301f);--run:light-dark(#c2412d,#f0745c);--bike:light-dark(#1c5fb8,#76aef5);--bonus:light-dark(#b98300,#f2c14a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n,.p{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.w{max-width:900px;margin:auto;padding-inline:16px}small,.m{color:var(--mut);font-size:14px}
+</style></head><body>
+<style>
+.top{background:var(--track);color:#fff;padding:24px 0 20px}.top h1{font-size:46px}.top p{margin:4px 0 18px}
+#track{position:relative;border-top:2px solid #fff}.lane{position:relative;height:64px;border-bottom:2px solid #fff}
+.done{position:absolute;inset:0 auto 0 0;background:#0003}
+.bib{position:absolute;top:13px;background:#fff;color:#2a1410;padding:5px 9px;border-radius:3px;font:700 20px/1.35 "Barlow Condensed",Impact,sans-serif;white-space:nowrap}
+.fin{position:absolute;top:0;bottom:0;width:10px;background:repeating-conic-gradient(#fff 0 25%,#2a1410 0 50%) 0 0/10px 10px}
+.pace{position:absolute;top:0;bottom:0;border-left:3px dashed #ffe08a}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;margin-top:10px}.key span{display:flex;align-items:center;gap:7px}
+.key i{width:0;height:14px;border-left:3px dashed #ffe08a}.key b{width:10px;height:14px;background:repeating-conic-gradient(#fff 0 25%,#2a1410 0 50%) 0 0/10px 10px}
+</style>
+<header class="top"><div class="w"><h1>Défi 2027</h1><p id="etat">Chargement des kilomètres…</p>
+<div id="track"></div><div class="key"><span><b></b>Objectif atteint</span><span><i></i>Rythme de l'année</span></div></div></header>
+<style>
+.r{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:18px 0;border-bottom:1px solid var(--line)}.n{font-size:28px}.p{font-size:34px;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;display:flex;height:12px;background:var(--line);margin:6px 0}.bar i{height:100%}.r>div:not(.bar,.n,.p){grid-column:1/-1}
+.rr{background:var(--run);color:var(--run)}.vv{background:var(--bike);color:var(--bike)}.bb{background:var(--bonus)}
+.t{font-weight:600}.r .rr,.r .vv{}.tot{border:0}h2{font-size:26px;margin:28px 0 6px}ul{margin:0;padding-left:20px}footer{padding:4px 0 40px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;padding-top:16px;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}
+</style>
+<main class="w"><div class="leg"><span><i class="rr"></i>Course</span><span><i class="vv"></i>Vélo</span><span><i class="bb"></i>Bonus chrono</span></div><div id="list"></div></main>
+<footer class="w"><h2>Règles</h2><ul><li>1 km de course ou de trail = 1 point. 4 km de vélo = 1 point.</li><li>Le home trainer compte. Le vélo électrique et la marche ne comptent pas.</li><li>Le score est la part de l'objectif personnel atteinte, plafonnée à 120 %.</li><li>Améliorer son chrono de janvier à l'automne rapporte 5 %.</li><li>Les objectifs se réajustent une seule fois, le 1er avril.</li><li>Le dernier paie le resto.</li></ul></footer>
+<script>{
+const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let conf=null,suivi={};
+const draw=()=>{ if(!conf)return;
+ const Y=conf.annee,now=new Date(),a=new Date(Y,0,1),z=new Date(Y+1,0,1),pace=Math.min(1,Math.max(0,(now-a)/(z-a)));
+ const L=conf.participants.map(p=>{const s=suivi[p.nom],k={R:s?.course||0,V:s?.velo||0};
+  const v=k.V/conf.km_velo_par_point,pts=k.R+v,b=p.bonus?5:0;return{...p,ok:!!s,R:k.R,V:k.V,v,pts,b,s:Math.min(120,pts/p.objectif*100+b)}}).sort((x,y)=>y.s-x.s);
+ const dates=Object.values(suivi).map(s=>s.maj).filter(Boolean).sort(),j=Math.ceil((a-now)/864e5);
+ $('etat').textContent=j>0?`Départ dans ${j} jour${j>1?'s':''}, le 1er janvier.`:dates.length?'Dernier relevé le '+new Date(dates.at(-1)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'.':'Premier relevé à venir.';
+ const T=$('track');T.replaceChildren();
+ const pos=q=>`calc((100% - 74px)*${q/120})`;
+ for(const p of L){const l=el('div','lane'),d=el('div','done'),b=el('div','bib',p.nom);d.style.width=pos(p.s);b.style.left=pos(p.s);l.append(d,b);T.append(l)}
+ const F=el('div','fin'),P=el('div','pace');F.style.left=pos(100);P.style.left=pos(pace*100);T.prepend(F,P);
+ const bar=s=>{const e=el('div','bar');let r=100;for(const[c,w]of s){const i=el('i',c),q=Math.min(r,w/1.2);r-=q;i.style.width=q+'%';e.append(i)}return e};
+ const O=$('list');O.replaceChildren();
+ for(const p of L){const r=el('div','r'),e=p.pts-p.objectif*pace,rang=1+L.filter(o=>o.s>p.s).length;
+  r.append(el('div','n',(j>0?'':rang+'. ')+p.nom),el('div','p',f(p.s,1)+' %'),bar([['rr',p.R/p.objectif*100],['vv',p.v/p.objectif*100],['bb',p.b]]),
+  el('div','t',`${f(p.pts)} / ${f(p.objectif)} points`+(j>0||!p.ok?'':Math.abs(e)<1?', dans le rythme':`, ${f(Math.abs(e))} ${e>0?"d'avance":'de retard'}`)),
+  el('div','m',p.ok?`${f(p.R)} km de course, ${f(p.V)} km de vélo. En 2026 : ${f(p.avant)} points.`:'Lien StatsHunters à ajouter.'));O.append(r)}
+ const S=k=>L.reduce((s,p)=>s+p[k],0),o=S('objectif'),r=el('div','r tot');
+ r.append(el('div','n','Tous ensemble'),el('div','p',f(S('pts')/o*100,1)+' %'),bar([['rr',S('R')/o*100],['vv',S('v')/o*100]]),el('div','t',`${f(S('pts'))} / ${f(o)} points`));O.append(r)};
+const ko=m=>{if(!conf)$('etat').textContent=m};
+const tm=setTimeout(()=>ko('Les kilomètres mettent du temps à charger…'),10000);
+const get=u=>fetch(u+'?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
+const load=()=>Promise.all([get('config.json'),get('data.json')]).then(([c,d])=>{clearTimeout(tm);conf=c;suivi=d.annee===c.annee?d.totaux:{};draw()}).catch(()=>{clearTimeout(tm);ko('Impossible de charger le classement. Recharge la page.')});
+load();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}</script></body></html>
